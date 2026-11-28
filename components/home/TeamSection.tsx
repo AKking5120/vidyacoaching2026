@@ -35,7 +35,7 @@ const DIRECTOR: FacultyMember[] = _DIRECTOR_RAW.map((m, i) => ({ ...m, color: as
 const _SENIOR_RAW = [
   { initials: 'AS', name: 'Amarpal Saini Sir',  subject: '11th & 12th History, Economics, Sociology',  experience: '12+', phone: '9871749012', branches: 'Branch 1, 2 & 3' },
   { initials: 'UG', name: 'Usman Ghani Sir',    subject: '11th & 12th Mathematics',                    experience: '14+', branches: 'Branch 2' },
-  { initials: 'SH', name: 'Saddam Hussain Sir', subject: '11th & 12th Accountancy',                    experience: '6+',  branches: 'Branch 2' },
+  { initials: 'GC', name: 'Gopal Chuadhary Sir', subject: '11th & 12th Accountancy',                  experience: '6+',  branches: 'Branch 2' },
   { initials: 'AU', name: 'Aman Upadhyay Sir',  subject: '11th & 12th Physics & Chemistry',            experience: '6+',  branches: 'Branch 2' },
   { initials: 'VJ', name: 'Vivek Kr. Jha Sir',  subject: '11th & 12th Political Science',              experience: '3+',  branches: 'Branch 2' },
   { initials: 'MS', name: 'Mohit Singh Sir',    subject: '11th & 12th Geography',                      experience: '5+',  phone: '7827945038', branches: 'Branch 1, 2 & 3' },

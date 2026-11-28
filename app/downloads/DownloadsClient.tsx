@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Download, FileText, Megaphone, FolderOpen,
-  GraduationCap, Calendar, File, Eye, Loader2,
+  GraduationCap, Calendar, File, Eye, Loader2, BookOpen, ExternalLink,
 } from 'lucide-react';
 import type { Download as DownloadItem } from '@/lib/types';
 
@@ -110,11 +110,38 @@ export default function DownloadsClient() {
             Study Resources
           </div>
           <h1 className="text-4xl md:text-5xl font-extrabold mb-3">Downloads</h1>
-          <p className="text-white/70 text-lg mb-8">Notes, circulars and important documents for students &amp; parents</p>
+          <p className="text-white/70 text-lg mb-8">NCERT textbooks, study notes and circulars for students &amp; parents</p>
           <div className="flex flex-wrap justify-center gap-6">
             <div className="text-center"><p className="text-3xl font-extrabold">{items.length}</p><p className="text-white/60 text-sm">All Files</p></div>
             <div className="text-center"><p className="text-3xl font-extrabold">{countNotes}</p><p className="text-white/60 text-sm">Notes</p></div>
             <div className="text-center"><p className="text-3xl font-extrabold">{countCirculars}</p><p className="text-white/60 text-sm">Circulars</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="ncert-textbooks" className="bg-white py-8">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="flex flex-col gap-5 rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div className="flex items-start gap-4">
+              <span className="shrink-0 rounded-xl bg-amber-100 p-3 text-amber-800">
+                <BookOpen size={22} aria-hidden="true" />
+              </span>
+              <div>
+                <h2 id="ncert-textbooks" className="text-xl font-bold text-slate-900">
+                  Free NCERT Textbook PDFs
+                </h2>
+                <p className="mt-1 text-sm text-slate-600">
+                  Classes 1–12. Choose your class, subject and book on the official NCERT website to download the PDFs.
+                </p>
+              </div>
+            </div>
+            <a
+              href="https://ncert.nic.in/textbook.php"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+            >
+              Browse NCERT books
+              <ExternalLink size={15} aria-hidden="true" />
+            </a>
           </div>
         </div>
       </section>
