@@ -1,38 +1,16 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Star, Send, Loader2, ChevronDown, ChevronUp, Quote } from 'lucide-react';
 import type { Review, ReviewSubmission } from '@/lib/types';
 
-const API_URL =
-  process.env.NEXT_PUBLIC_GAS_REVIEWS_URL ??
-  'https://script.google.com/macros/s/AKfycbwmWQ5d_Jyr-WT1eQAEFtXoHBX6AFDrnUGjuBpC21xJrMxlMhpyhC2U4gmhLUQ8nW1jDQ/exec';
-
 const INITIAL_VISIBLE = 6;
 
-function loadReviewsJsonp(): Promise<Review[]> {
-  return new Promise((resolve, reject) => {
-    const cb = 'vcReviews_' + Date.now();
-    const script = document.createElement('script');
-    const timer = setTimeout(() => { cleanup(); reject(new Error('Timeout')); }, 15000);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const win = window as any;
-    function cleanup() {
-      clearTimeout(timer);
-      if (script.parentNode) script.parentNode.removeChild(script);
-      try { delete win[cb]; } catch { win[cb] = undefined; }
-    }
-    win[cb] = (data: unknown) => { cleanup(); resolve(Array.isArray(data) ? (data as Review[]) : []); };
-    script.onerror = () => { cleanup(); reject(new Error('Script load failed')); };
-    script.src = `${API_URL}?callback=${cb}&t=${Date.now()}`;
-    document.body.appendChild(script);
-  });
-}
-
-async function loadReviewsFetch(): Promise<Review[]> {
-  const res = await fetch(`${API_URL}?t=${Date.now()}`);
-  return JSON.parse(await res.text()) as Review[];
+async function loadReviews(): Promise<Review[]> {
+  const response = await fetch('/api/reviews', { cache: 'no-store' });
+  if (!response.ok) throw new Error('Could not load reviews');
+  return response.json();
 }
 
 function getInitials(name: string) {
@@ -67,37 +45,35 @@ export default function ReviewsSection() {
   const [submitting, setSubmitting] = useState(false);
   const [submitMsg, setSubmitMsg] = useState<{type:'success'|'error';text:string}|null>(null);
 
-  const loadReviews = useCallback(async () => {
-    setLoading(true); setLoadError(false);
-    try {
-      let data: Review[];
-      try { data = await loadReviewsJsonp(); }
-      catch { data = await loadReviewsFetch(); }
-      data = data.filter(r => {
+  useEffect(() => {
+    let active = true;
+    loadReviews().then((data) => {
+      if (!active) return;
+      const reviews = data.filter(r => {
         const n = String(r.name ?? '').trim().toLowerCase();
         return n && n !== 'name' && String(r.role ?? '').toLowerCase() !== 'role';
       });
-      setReviews(data);
-    } catch (e) { console.error(e); setLoadError(true); }
-    finally { setLoading(false); }
+      setReviews(reviews);
+    }).catch(() => {
+      if (active) setLoadError(true);
+    }).finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => { active = false; };
   }, []);
-
-  useEffect(() => { loadReviews(); }, [loadReviews]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!form.name.trim() || !form.role || !form.text.trim()) return;
     setSubmitting(true); setSubmitMsg(null);
-    let ip = '';
-    try { const r = await fetch('https://api.ipify.org?format=json'); ip = ((await r.json()) as {ip?:string}).ip ?? ''; } catch { /**/ }
     try {
-      const res = await fetch(API_URL, {
-        method: 'POST', redirect: 'follow',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ ...form, name: form.name.trim(), text: form.text.trim(), ip }),
+      const res = await fetch('/api/reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
       });
       const result = await res.json() as { success?: boolean; error?: string };
-      if (result.success) {
+      if (res.ok && result.success) {
         setSubmitMsg({ type: 'success', text: 'Thank you! Your review is submitted and will appear after approval.' });
         setForm(EMPTY);
       } else {
